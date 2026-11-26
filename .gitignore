@@ -1,0 +1,5 @@
+venv/
+*.pt
+result*.jpg
+__pycache__/
+.env
