@@ -4,7 +4,7 @@ import cv2
 # โปรแกรมจะ print พิกัดออกมาให้ก๊อปไปใส่ใน step3_zones.py
 # กดปุ่มใดก็ได้เพื่อปิด
 
-img = cv2.imread("t3.jpg")
+img = cv2.imread("t4.jpg")
 
 # ย่อรูปให้กว้าง 1280 px (ต้องเป็นค่าเดียวกับใน step3_zones.py)
 WIDTH = 1280

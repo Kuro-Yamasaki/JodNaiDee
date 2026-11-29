@@ -10,33 +10,34 @@ model = YOLO("yolov8n.pt")
 # points   = มุมของโซน (ได้จาก pick_points.py) เรียงวนรอบรูป
 # ค่าด้านล่างเป็นตัวอย่าง ให้แทนด้วยพิกัดจริงที่คลิกได้
 ZONES = [
-    {"name": "A", "capacity": 20, "points": [(562, 74),
-(902, 195),
-(22, 663),
-(6, 207),
-(562, 74)]},
-    {"name": "B", "capacity": 15, "points": [(989, 110),
-(1233, 120),
-(1157, 771),
-(113, 777),
-(988, 108)]},
+    {"name": "A", "capacity": 50, "points": [(3, 83),
+(547, 19),
+(1270, 144),
+(487, 715),
+(0, 89)]},
 ]
+    
 
-img = cv2.imread("t3.jpg")
+original = cv2.imread("t4.jpg")
 
-# ย่อรูปให้กว้าง 1280 px (ต้องเป็นค่าเดียวกับใน pick_points.py)
+# รูปสำหรับวาดผล: ย่อให้กว้าง 1280 px (ต้องเป็นค่าเดียวกับใน pick_points.py)
 # พิกัดโซนจะได้ตรงกัน ไม่ว่ารูปต้นฉบับจะใหญ่แค่ไหน
 WIDTH = 1280
-img = cv2.resize(img, (WIDTH, int(img.shape[0] * WIDTH / img.shape[1])))
+scale = WIDTH / original.shape[1]
+img = cv2.resize(original, (WIDTH, int(original.shape[0] * scale)))
 
-# ตรวจจับมอเตอร์ไซค์ (ใช้ค่า conf / imgsz ที่ลองแล้วได้ผลดีที่สุด)
-result = model(img, classes=[3], conf=0.15, imgsz=1280, verbose=False)[0]
+# ตรวจจับบน "รูปต้นฉบับ" ที่ความละเอียดสูง จะเห็นรถคันเล็กที่อยู่ไกลได้ดีขึ้น
+# conf = ความมั่นใจขั้นต่ำ
+# iou  = ยิ่งต่ำยิ่งรวมกรอบที่ซ้อนกัน (ต่ำไปจะรวมรถที่จอดชิดกันจนหาย)
+# imgsz = ความละเอียดที่ให้โมเดลดู (สูง = เห็นของเล็กดีขึ้น แต่ช้าลง)
+result = model(original, classes=[3], conf=0.15, iou=0.6, imgsz=1920, verbose=False)[0]
 
 # เตรียมตัวนับของแต่ละโซน เริ่มที่ 0 เช่น {"A": 0, "B": 0}
 counts = {zone["name"]: 0 for zone in ZONES}
 
 for box in result.boxes:
-    x1, y1, x2, y2 = box.xyxy[0].tolist()
+    # พิกัดที่ได้เป็นของรูปต้นฉบับ ต้องคูณ scale ให้ตรงกับรูปที่ย่อแล้ว
+    x1, y1, x2, y2 = [v * scale for v in box.xyxy[0].tolist()]
 
     # จุดกึ่งกลางของกรอบ = ตำแหน่งของรถคันนี้
     cx = (x1 + x2) / 2
