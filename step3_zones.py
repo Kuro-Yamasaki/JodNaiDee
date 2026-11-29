@@ -10,19 +10,27 @@ model = YOLO("yolov8n.pt")
 # points   = มุมของโซน (ได้จาก pick_points.py) เรียงวนรอบรูป
 # ค่าด้านล่างเป็นตัวอย่าง ให้แทนด้วยพิกัดจริงที่คลิกได้
 ZONES = [
-    {"name": "A", "capacity": 24, "points": [(34, 51),
-(979, 62),
-(980, 356),
-(23, 341),
-(32, 50),
-]}
+    {"name": "A", "capacity": 20, "points": [(562, 74),
+(902, 195),
+(22, 663),
+(6, 207),
+(562, 74)]},
+    {"name": "B", "capacity": 15, "points": [(989, 110),
+(1233, 120),
+(1157, 771),
+(113, 777),
+(988, 108)]},
 ]
 
-img = cv2.imread("3.png")
+img = cv2.imread("t3.jpg")
+
+# ย่อรูปให้กว้าง 1280 px (ต้องเป็นค่าเดียวกับใน pick_points.py)
+# พิกัดโซนจะได้ตรงกัน ไม่ว่ารูปต้นฉบับจะใหญ่แค่ไหน
+WIDTH = 1280
+img = cv2.resize(img, (WIDTH, int(img.shape[0] * WIDTH / img.shape[1])))
 
 # ตรวจจับมอเตอร์ไซค์ (ใช้ค่า conf / imgsz ที่ลองแล้วได้ผลดีที่สุด)
-result = model(img, classes=[3], conf=0.15,imgsz=1280, verbose=False)[0]
-print("โมเดลเจอรถทั้งหมด", len(result.boxes), "คัน")
+result = model(img, classes=[3], conf=0.15, imgsz=1280, verbose=False)[0]
 
 # เตรียมตัวนับของแต่ละโซน เริ่มที่ 0 เช่น {"A": 0, "B": 0}
 counts = {zone["name"]: 0 for zone in ZONES}
@@ -33,7 +41,6 @@ for box in result.boxes:
     # จุดกึ่งกลางของกรอบ = ตำแหน่งของรถคันนี้
     cx = (x1 + x2) / 2
     cy = (y1 + y2) / 2
-    print(f"  รถอยู่ที่ ({cx:.0f}, {cy:.0f})")
 
     # เช็กว่าจุดกึ่งกลางอยู่ในโซนไหน
     for zone in ZONES:

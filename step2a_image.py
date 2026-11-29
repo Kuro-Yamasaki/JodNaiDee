@@ -7,7 +7,7 @@ model = YOLO("yolov8x.pt")
 # 2) ให้โมเดลตรวจรูป
 #    classes=[3] = เอาเฉพาะมอเตอร์ไซค์ (คลาสที่ 3 ในชุด COCO)
 #    conf=0.3    = มั่นใจอย่างน้อย 30% ถึงจะนับ
-results = model("3.png", classes=[3], conf=0.15)
+results = model("t3.jpg", classes=[3], conf=0.15)
 
 # 3) model() คืนค่าเป็นลิสต์ (1 รูป = 1 ผลลัพธ์) เลยหยิบตัวแรก
 result = results[0]
