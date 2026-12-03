@@ -1,6 +1,12 @@
 import cv2
 import numpy as np
 from ultralytics import YOLO
+import os
+from dotenv import load_dotenv
+from supabase import create_client
+
+load_dotenv()
+supabase = create_client(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SECRET_KEY"))
 
 model = YOLO("yolov8n.pt")
 
@@ -10,7 +16,7 @@ model = YOLO("yolov8n.pt")
 # points   = มุมของโซน (ได้จาก pick_points.py) เรียงวนรอบรูป
 # ค่าด้านล่างเป็นตัวอย่าง ให้แทนด้วยพิกัดจริงที่คลิกได้
 ZONES = [
-    {"name": "A", "capacity": 50, "points": [(3, 83),
+    {"name": "A", "db_id": 1, "capacity": 50, "points": [(3, 83),
 (547, 19),
 (1270, 144),
 (487, 715),
@@ -60,6 +66,13 @@ for zone in ZONES:
     occupied = counts[zone["name"]]
     free = max(zone["capacity"] - occupied, 0)  # กันค่าติดลบ กรณีนับเกินความจุ
     print(f"โซน {zone['name']}: จอดอยู่ {occupied} คัน ว่าง {free} ที่ (จุได้ {zone['capacity']})")
+        # ส่งผลขึ้น Supabase
+    supabase.table("parking_zones").update({
+        "occupied": occupied,
+        "capacity": zone["capacity"],
+        "updated_at": "now()",
+    }).eq("id", zone["db_id"]).execute()
+    print(f"  -> อัปเดต Supabase แล้ว (id={zone['db_id']})")
 
     polygon = np.array(zone["points"], dtype=np.int32)
     cv2.polylines(img, [polygon], isClosed=True, color=(255, 0, 0), thickness=2)
